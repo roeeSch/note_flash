@@ -664,6 +664,14 @@
       text-align: center;
     }
 
+    .share-status {
+      min-height: 1em;
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.62rem;
+      text-align: center;
+    }
+
     .dragon-result {
       display: flex;
       align-items: center;
@@ -1374,6 +1382,7 @@
       <button class="primary-btn" onclick="shareResult()" id="shareBtn">📤 Share Result</button>
       <button class="ghost-btn" onclick="generateAndDownload()" style="font-size: 0.85em;">⬇ Save Image</button>
     </div>
+    <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 
     <div class="share-preview" id="sharePreview">
       <div class="share-canvas-wrap">
@@ -2174,83 +2183,89 @@
       }, 1000);
     }
 
+    function resultImageFilename() {
+      const name = document.getElementById('nameInput').value.trim();
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      return `noteflash-${slug ? slug + '-' : ''}result.png`;
+    }
+
+    function canvasPngBlob(canvas) {
+      const base64 = canvas.toDataURL('image/png').split(',')[1];
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: 'image/png' });
+    }
+
+    function downloadResultImage(canvas) {
+      const link = document.createElement('a');
+      link.download = resultImageFilename();
+      link.href = canvas.toDataURL('image/png');
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
     function generateAndDownload() {
-      generateCard();
-      showAd('Download', () => {
-        const canvas = document.getElementById('shareCanvas');
-        const name = document.getElementById('nameInput').value.trim();
-        const slug = name ? name.replace(/\s+/g, '-').toLowerCase() + '-' : '';
-        const link = document.createElement('a');
-        link.download = `noteflash-${slug}result.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      });
+      const status = document.getElementById('shareStatus');
+      try {
+        generateCard();
+        downloadResultImage(document.getElementById('shareCanvas'));
+        status.textContent = 'Image download started.';
+      } catch (err) {
+        console.error('Could not save result image:', err);
+        status.textContent = 'Could not save the image. Please try again.';
+      }
     }
 
     function shareResult() {
-      generateCard();
-      showAd('Share', async () => {
+      const status = document.getElementById('shareStatus');
+      status.textContent = '';
+      try {
+        generateCard();
         const canvas = document.getElementById('shareCanvas');
-        const name = document.getElementById('nameInput').value.trim();
-        const slug = name ? name.replace(/\s+/g, '-').toLowerCase() + '-' : '';
-        const filename = `noteflash-${slug}result.png`;
-        const url = 'https://noteflashmusic.com/';
-        const d = _finishData;
-        const subjectText = d.subject === 'math'
+        const blob = canvasPngBlob(canvas);
+        const filename = resultImageFilename();
+        const subjectText = _finishData.subject === 'math'
           ? '1–10 Multiplication'
-          : `${d.gameMode} · ${d.clef} clef`;
-        const text = `I scored ${d.totalSec.toFixed(1)}s on Note Flash (${subjectText})! Can you beat me?`;
-        const fullText = `${text} ${url}`;
+          : `${_finishData.gameMode} · ${_finishData.clef} clef`;
+        const text = `I scored ${_finishData.totalSec.toFixed(1)}s on Note Flash (${subjectText})! Can you beat me?`;
 
-        const btn = document.getElementById('shareBtn');
-
-        // Layer 1: Native Web Share API (mobile, HTTPS only)
-        if (navigator.share && window.isSecureContext) {
-          try {
-            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-            const file = new File([blob], filename, { type: 'image/png' });
-            const shareData = { title: 'Note Flash Result', text: text, url: url };
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              shareData.files = [file];
-            }
-            await navigator.share(shareData);
-            return; // success
-          } catch (err) {
-            if (err.name === 'AbortError') return; // user cancelled
-            console.log('navigator.share failed, trying clipboard:', err);
-          }
-        }
-
-        // Layer 2: Clipboard API (desktop, HTTPS only)
-        if (navigator.clipboard && window.isSecureContext) {
-          try {
-            await navigator.clipboard.writeText(fullText);
-            btn.innerHTML = '✅ Link copied!';
-            setTimeout(() => { btn.innerHTML = '📤 Share Result'; }, 2500);
+        if (navigator.share && window.isSecureContext && window.File && navigator.canShare) {
+          const file = new File([blob], filename, { type: 'image/png' });
+          const shareData = { title: 'Note Flash Result', text, files: [file] };
+          if (navigator.canShare(shareData)) {
+            navigator.share(shareData).then(
+              () => { status.textContent = 'Result image shared.'; },
+              err => {
+                if (err.name !== 'AbortError') {
+                  console.error('Could not share result image:', err);
+                  status.textContent = 'Sharing was unavailable. Try Save Image instead.';
+                }
+              }
+            );
             return;
-          } catch (err) {
-            console.log('Clipboard API failed, trying execCommand:', err);
           }
         }
 
-        // Layer 3: Legacy execCommand (works on HTTP localhost)
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = fullText;
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          btn.innerHTML = '✅ Link copied!';
-          setTimeout(() => { btn.innerHTML = '📤 Share Result'; }, 2500);
-        } catch (err) {
-          console.log('All copy methods failed:', err);
-          btn.innerHTML = '⚠ Could not copy';
-          setTimeout(() => { btn.innerHTML = '📤 Share Result'; }, 2500);
+        if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem && window.isSecureContext) {
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(
+            () => { status.textContent = 'Image copied. Paste it into your post or message.'; },
+            err => {
+              console.error('Could not copy result image:', err);
+              status.textContent = 'Image sharing is unavailable here. Use Save Image instead.';
+            }
+          );
+          return;
         }
-      });
+
+        downloadResultImage(canvas);
+        status.textContent = 'Image downloaded. Attach it to your post or message to share.';
+      } catch (err) {
+        console.error('Could not create result image:', err);
+        status.textContent = 'Could not create the image. Please try again.';
+      }
     }
 
     // DRAWING (staff)
