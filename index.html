@@ -135,6 +135,20 @@
       margin-bottom: 32px;
     }
 
+    .subject-toggle {
+      margin-bottom: 18px;
+    }
+
+    .math-riddle {
+      display: none;
+      width: 100%;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 10vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
     .clef-btn {
       font-family: 'Space Mono', monospace;
       font-size: 0.62rem;
@@ -241,6 +255,48 @@
       align-items: center;
       justify-content: center;
       overflow: visible;
+    }
+
+    .staff-card.math-mode {
+      width: min(560px, 90vw);
+      height: 240px;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .math-art-wrap {
+      display: none;
+      flex: 0 0 150px;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .dragon-art {
+      width: 150px;
+      height: 150px;
+      flex: 0 0 150px;
+      border-radius: 12px;
+      background-image: url('./dragon-stages.jpg');
+      background-repeat: no-repeat;
+      background-size: 896px 504px;
+      box-shadow: 0 3px 8px rgba(67, 45, 24, 0.2);
+      transition: background-position 0.45s ease, transform 0.35s ease;
+    }
+
+    .dragon-stage-label {
+      font-size: 0.56rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .math-mode .math-riddle {
+      display: block;
+      flex: 1;
+      width: auto;
+      font-size: clamp(2rem, 8vw, 3.4rem);
     }
 
     .staff-card.flash-correct {
@@ -384,6 +440,27 @@
       color: var(--wrong);
     }
 
+    @media (max-width: 480px) {
+      .staff-card.math-mode {
+        gap: 4px;
+        padding: 8px;
+      }
+
+      .math-art-wrap {
+        flex-basis: 112px;
+      }
+
+      .dragon-art {
+        width: 112px;
+        height: 112px;
+        flex-basis: 112px;
+      }
+
+      .math-mode .math-riddle {
+        font-size: clamp(1.7rem, 8vw, 2.4rem);
+      }
+    }
+
     /* ── FINISH ── */
     #finishScreen {
       animation: fadeUp 0.5s ease;
@@ -516,6 +593,33 @@
       color: var(--gold);
       margin-bottom: 28px;
       text-align: center;
+    }
+
+    .dragon-result {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin: -16px 0 20px;
+    }
+
+    .dragon-result-art {
+      width: 80px;
+      height: 80px;
+      flex: 0 0 80px;
+      background-image: url('./dragon-stages.jpg');
+      background-repeat: no-repeat;
+      background-size: 478px 269px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(67, 45, 24, 0.2);
+    }
+
+    .dragon-result-text {
+      max-width: 250px;
+      font-size: 0.72rem;
+      text-align: left;
     }
 
     /* ── SHARE SECTION ── */
@@ -1011,18 +1115,29 @@
   <!-- START -->
   <div id="startScreen" class="screen active">
     <h1 class="big-title">Note <span>Flash</span></h1>
-    <p class="tagline">Read the notes · Hear the pitch · Beat the clock</p>
+    <p class="tagline" id="appTagline">Read the notes · Hear the pitch · Beat the clock</p>
     <p class="start-info" id="startInfo">
       Answer <b>15 correct notes</b> as fast as you can.<br>
       The timer starts when the first note appears.
     </p>
-    <div class="clef-toggle" style="margin-bottom: 12px; justify-content: center;">
-      <button class="clef-btn active" id="sBtnReading" onclick="setMode('reading')">Reading</button>
-      <button class="clef-btn" id="sBtnHearing" onclick="setMode('hearing')">Hearing</button>
+    <div class="clef-toggle subject-toggle">
+      <button class="clef-btn active" id="sBtnMusic" onclick="setSubject('music')">Music</button>
+      <button class="clef-btn" id="sBtnMath" onclick="setSubject('math')">Math</button>
     </div>
-    <div class="clef-toggle">
-      <button class="clef-btn active" id="sBtnTreble" onclick="setClef('treble')">Treble</button>
-      <button class="clef-btn" id="sBtnBass" onclick="setClef('bass')">Bass</button>
+    <div id="musicOptions">
+      <div class="clef-toggle" style="margin-bottom: 12px; justify-content: center;">
+        <button class="clef-btn active" id="sBtnReading" onclick="setMode('reading')">Reading</button>
+        <button class="clef-btn" id="sBtnHearing" onclick="setMode('hearing')">Hearing</button>
+      </div>
+      <div class="clef-toggle">
+        <button class="clef-btn active" id="sBtnTreble" onclick="setClef('treble')">Treble</button>
+        <button class="clef-btn" id="sBtnBass" onclick="setClef('bass')">Bass</button>
+      </div>
+    </div>
+    <div id="mathOptions" style="display:none;">
+      <div class="clef-toggle">
+        <button class="clef-btn active" id="sBtnMultiplication" onclick="setMathTopic('multiplication')">1–10 Multiplication</button>
+      </div>
     </div>
     <button class="primary-btn" onclick="startGame()">Start</button>
 
@@ -1107,6 +1222,11 @@
     </div>
     <div class="staff-card" id="staffCard">
       <svg class="staff" id="staffSVG" viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="math-art-wrap" id="mathArtWrap">
+        <div class="dragon-art" id="dragonArt" role="img" aria-label="Stage 1: The Egg"></div>
+        <span class="dragon-stage-label" id="dragonStageLabel">Dragon egg</span>
+      </div>
+      <div class="math-riddle" id="mathRiddle"></div>
     </div>
     <div class="answers" id="answers"></div>
     <div class="hearing-options" id="hearingOptions" style="display:none;"></div>
@@ -1119,8 +1239,11 @@
   <!-- FINISH -->
   <div id="finishScreen" class="screen">
     <h2 class="finish-title">Round Complete</h2>
-    <p class="finish-sub">15 notes · <span id="finishClef">Treble</span> clef · <span id="finishMode">Reading</span>
-      test</p>
+    <p class="finish-sub"><span id="finishClef">15 notes · Treble clef</span> · <span id="finishMode">Reading test</span></p>
+    <div class="dragon-result" id="dragonResult" style="display:none;">
+      <div class="dragon-result-art" id="finishDragonArt" role="img"></div>
+      <p class="dragon-result-text" id="dragonResultText"></p>
+    </div>
 
     <div class="big-time" id="finalTime">—</div>
     <p class="time-label" id="timeLabel">Total time</p>
@@ -1314,7 +1437,22 @@
     // STATE
     const GOAL = 15;
     const WRONG_PENALTY_MS = 3000;
+    const DRAGON_ADVANCE_THRESHOLD_MS = 6000;
+    const DRAGON_ADVANCE_PAUSE_MS = 1800;
+    const DRAGON_STAGE_THRESHOLDS = [0, 2, 4, 6, 8, 10, 11, 12, 13, 15];
+    const DRAGON_STAGE_NAMES = [
+      'The Egg', 'Cracking / Hatching', 'Newborn Baby', 'Energetic Toddler', 'Wings Emerging',
+      'Young Dragon', 'Fire Capability', 'Developing Muscles', 'Powerful Adult', 'Ultimate Champion Dragon'
+    ];
+    const DRAGON_STAGE_POSITIONS = [
+      [101, 245], [611, 245], [1120, 245], [1629, 245], [2138, 245],
+      [101, 826], [611, 826], [1120, 826], [1629, 826], [2138, 826]
+    ];
+    const dragonSprite = new Image();
+    dragonSprite.src = './dragon-stages.jpg';
     let clef = 'treble', currentNote = null, gameMode = 'reading';
+    let subject = 'music', mathTopic = 'multiplication', currentMath = null;
+    let dragonGrowth = 0, mathQuestionStartedAt = 0;
 
     // AUDIO SYNTHESIZER
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -1345,6 +1483,24 @@
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+    }
+
+    function setSubject(nextSubject) {
+      subject = nextSubject;
+      document.getElementById('sBtnMusic').classList.toggle('active', subject === 'music');
+      document.getElementById('sBtnMath').classList.toggle('active', subject === 'math');
+      document.getElementById('musicOptions').style.display = subject === 'music' ? 'block' : 'none';
+      document.getElementById('mathOptions').style.display = subject === 'math' ? 'block' : 'none';
+      document.getElementById('appTagline').textContent = subject === 'music'
+        ? 'Read the notes · Hear the pitch · Beat the clock'
+        : 'Solve the riddle · Choose the answer · Beat the clock';
+      document.getElementById('startInfo').innerHTML = subject === 'music'
+        ? 'Answer <b>15 correct notes</b> as fast as you can.<br>The timer starts when the first note appears.'
+        : 'Answer <b>15 multiplication riddles</b> as fast as you can.<br>The timer starts when the first riddle appears.';
+    }
+
+    function setMathTopic(topic) {
+      mathTopic = topic;
     }
 
     function setMode(m) {
@@ -1380,18 +1536,75 @@
     // GAME
     function startGame() {
       correctCount = 0; wrongCount = 0; penaltyMs = 0; pausedMs = 0; pauseStart = 0;
-      locked = false; elapsed = 0; startTime = null; currentNote = null;
+      locked = false; elapsed = 0; startTime = null; currentNote = null; currentMath = null;
+      dragonGrowth = 0;
       document.getElementById('sharePreview').classList.remove('visible');
       showScreen('gameScreen');
       updateHUD();
-      nextNote();
+      if (subject === 'math') nextMathRiddle();
+      else nextNote();
       startTimer();
     }
 
     function resetGame() { showScreen('startScreen'); }
 
+    function updateDragon() {
+      const art = document.getElementById('dragonArt');
+      const stageIndex = dragonStageIndex(dragonGrowth);
+      const [x, y] = DRAGON_STAGE_POSITIONS[stageIndex];
+      art.style.backgroundPosition = `${-x / 3}px ${-y / 3}px`;
+      art.style.transform = `scale(${0.94 + stageIndex * 0.012})`;
+      document.getElementById('dragonStageLabel').textContent = `Stage ${stageIndex + 1} · ${dragonGrowth}/${GOAL}`;
+      art.setAttribute('aria-label', `Stage ${stageIndex + 1}: ${DRAGON_STAGE_NAMES[stageIndex]}`);
+    }
+
+    function dragonStageIndex(growth) {
+      let index = 0;
+      for (let i = 1; i < DRAGON_STAGE_THRESHOLDS.length; i++) {
+        if (growth < DRAGON_STAGE_THRESHOLDS[i]) break;
+        index = i;
+      }
+      return index;
+    }
+
+    function dragonStageName(growth) {
+      return DRAGON_STAGE_NAMES[dragonStageIndex(growth)];
+    }
+
+    function nextMathRiddle() {
+      locked = false;
+      clearFeedback();
+      let riddle;
+      do {
+        const knownFactor = 1 + Math.floor(Math.random() * 10);
+        const missingFactor = 1 + Math.floor(Math.random() * 10);
+        riddle = {
+          known: knownFactor,
+          answer: missingFactor,
+          product: knownFactor * missingFactor
+        };
+      } while (currentMath && riddle.product === currentMath.product && riddle.known === currentMath.known);
+      currentMath = riddle;
+      mathQuestionStartedAt = performance.now();
+
+      document.getElementById('staffCard').classList.add('math-mode');
+      document.getElementById('staffCard').style.display = 'flex';
+      document.getElementById('staffSVG').style.display = 'none';
+      document.getElementById('mathArtWrap').style.display = 'flex';
+      updateDragon();
+      const riddleEl = document.getElementById('mathRiddle');
+      riddleEl.style.display = 'block';
+      riddleEl.textContent = `${riddle.product} = ${riddle.known} × ?`;
+      document.getElementById('answers').style.display = 'grid';
+      document.getElementById('hearingOptions').style.display = 'none';
+      document.getElementById('playBtnContainer').style.display = 'none';
+      renderAnswers(buildMathChoices(riddle.answer));
+    }
+
     function nextNote() {
       locked = false; clearFeedback();
+      document.getElementById('staffCard').classList.remove('math-mode');
+      document.getElementById('mathArtWrap').style.display = 'none';
       const notes = clef === 'treble' ? TREBLE_NOTES : BASS_NOTES;
       let c;
       do { c = notes[Math.floor(Math.random() * notes.length)]; }
@@ -1400,6 +1613,8 @@
 
       if (gameMode === 'reading') {
         document.getElementById('staffCard').style.display = 'flex';
+        document.getElementById('staffSVG').style.display = 'block';
+        document.getElementById('mathRiddle').style.display = 'none';
         document.getElementById('answers').style.display = 'grid';
         document.getElementById('hearingOptions').style.display = 'none';
         document.getElementById('playBtnContainer').style.display = 'none';
@@ -1419,14 +1634,25 @@
       if (locked) return;
       locked = true;
       pauseStart = performance.now();
-      const isCorrect = name === currentNote.name;
+      const isCorrect = subject === 'math'
+        ? Number(name) === currentMath.answer
+        : name === currentNote.name;
+      const advancesDragon = subject === 'math' && isCorrect
+        && performance.now() - mathQuestionStartedAt < DRAGON_ADVANCE_THRESHOLD_MS
+        && dragonGrowth < GOAL;
       const card = cardOverride || document.getElementById('staffCard');
 
       if (isCorrect) {
         correctCount++;
+        if (advancesDragon) {
+          dragonGrowth++;
+          updateDragon();
+        }
         card.classList.add('flash-correct');
-        setFeedback(`✓  ${currentNote.name}  —  ${currentNote.label}`, 'ok');
-        if (gameMode === 'hearing') {
+        setFeedback(subject === 'math'
+          ? `✓  ${currentMath.answer}${advancesDragon ? '  ·  Dragon grew!' : ''}`
+          : `✓  ${currentNote.name}  —  ${currentNote.label}`, 'ok');
+        if (subject === 'music' && gameMode === 'hearing') {
           const playedFreq = cardOverride ? parseFloat(cardOverride.dataset.freq) : currentNote.freq;
           playTone(playedFreq);
         }
@@ -1436,19 +1662,22 @@
           setTimeout(() => {
             pausedMs += (performance.now() - pauseStart);
             finishGame();
-          }, 1200);
+          }, advancesDragon ? DRAGON_ADVANCE_PAUSE_MS : 1200);
         } else {
           setTimeout(() => {
             pausedMs += (performance.now() - pauseStart);
-            nextNote();
-          }, 1200);
+            if (subject === 'math') nextMathRiddle();
+            else nextNote();
+          }, advancesDragon ? DRAGON_ADVANCE_PAUSE_MS : 1200);
         }
       } else {
         wrongCount++;
         penaltyMs += WRONG_PENALTY_MS;
         card.classList.add('flash-wrong');
-        setFeedback(`✗  That's ${currentNote.name}  —  ${currentNote.label}  (+${WRONG_PENALTY_MS / 1000}s penalty)`, 'err');
-        if (gameMode === 'hearing') {
+        setFeedback(subject === 'math'
+          ? `✗  That's ${currentMath.answer}  (+${WRONG_PENALTY_MS / 1000}s penalty)`
+          : `✗  That's ${currentNote.name}  —  ${currentNote.label}  (+${WRONG_PENALTY_MS / 1000}s penalty)`, 'err');
+        if (subject === 'music' && gameMode === 'hearing') {
           const playedFreq = cardOverride && cardOverride.dataset.freq ? parseFloat(cardOverride.dataset.freq) : currentNote.freq;
           playTone(playedFreq);
         }
@@ -1456,7 +1685,8 @@
         card.addEventListener('animationend', () => card.classList.remove('flash-correct', 'flash-wrong'), { once: true });
         setTimeout(() => {
           pausedMs += (performance.now() - pauseStart);
-          nextNote();
+          if (subject === 'math') nextMathRiddle();
+          else nextNote();
         }, 2000);
       }
     }
@@ -1477,14 +1707,29 @@
       const acc = Math.round((correctCount / totalAns) * 100);
       const avg = (elapsed / correctCount / 1000).toFixed(2);
 
-      _finishData = { totalSec, rawSec, acc, avg, wrongCount, penaltyMs, clef, gameMode };
+      _finishData = { totalSec, rawSec, acc, avg, wrongCount, penaltyMs, clef, gameMode, subject, mathTopic, dragonGrowth };
 
       document.getElementById('finalTime').textContent = totalSec.toFixed(1) + 's';
       document.getElementById('timeLabel').textContent = penaltyMs > 0
         ? `${rawSec.toFixed(1)}s real  +  ${penaltyMs / 1000}s penalty`
         : 'Total time';
-      document.getElementById('finishClef').textContent = clef.charAt(0).toUpperCase() + clef.slice(1);
-      document.getElementById('finishMode').textContent = gameMode.charAt(0).toUpperCase() + gameMode.slice(1);
+      if (subject === 'math') {
+        document.getElementById('finishClef').textContent = '15 multiplication riddles';
+        document.getElementById('finishMode').textContent = '1–10 tables';
+        const dragonResult = document.getElementById('dragonResult');
+        const stageIndex = dragonStageIndex(dragonGrowth);
+        const [x, y] = DRAGON_STAGE_POSITIONS[stageIndex];
+        const finishDragonArt = document.getElementById('finishDragonArt');
+        finishDragonArt.style.backgroundPosition = `${-x * 80 / 450}px ${-y * 80 / 450}px`;
+        finishDragonArt.setAttribute('aria-label', `Stage ${stageIndex + 1}: ${DRAGON_STAGE_NAMES[stageIndex]}`);
+        document.getElementById('dragonResultText').textContent =
+          `Dragon achievement: ${dragonStageName(dragonGrowth)} · ${dragonGrowth}/${GOAL}`;
+        dragonResult.style.display = 'flex';
+      } else {
+        document.getElementById('finishClef').textContent = '15 notes · ' + clef.charAt(0).toUpperCase() + clef.slice(1) + ' clef';
+        document.getElementById('finishMode').textContent = gameMode.charAt(0).toUpperCase() + gameMode.slice(1) + ' test';
+        document.getElementById('dragonResult').style.display = 'none';
+      }
       document.getElementById('fWrong').textContent = wrongCount;
       document.getElementById('fAvg').textContent = avg + 's';
       document.getElementById('accPct').textContent = acc + '%';
@@ -1545,12 +1790,13 @@
       ctx.fillStyle = '#b8860b';
       ctx.fillText('FLASH', 36 + m1.width, 44);
 
-      // Mode and Clef badge
-      const modeLabel = (d.gameMode.charAt(0).toUpperCase() + d.gameMode.slice(1)) + ' Test';
-      const clefLabel = (d.clef.charAt(0).toUpperCase() + d.clef.slice(1)) + ' Clef';
+      // Subject badge
+      const subjectLabel = d.subject === 'math'
+        ? '1–10 Multiplication'
+        : `${d.clef.charAt(0).toUpperCase() + d.clef.slice(1)} Clef · ${d.gameMode.charAt(0).toUpperCase() + d.gameMode.slice(1)} Test`;
       ctx.font = '11px "Space Mono", monospace';
       ctx.fillStyle = '#7a7269';
-      ctx.fillText(`${modeLabel.toUpperCase()} · ${clefLabel.toUpperCase()}`, 36, 64);
+      ctx.fillText(subjectLabel.toUpperCase(), 36, 64);
 
       // Player name (top right)
       if (name) {
@@ -1578,6 +1824,15 @@
         ctx.font = '11px "Space Mono", monospace';
         ctx.fillStyle = '#cc3333';
         ctx.fillText(`(${d.rawSec.toFixed(1)}s + ${d.penaltyMs / 1000}s penalty)`, timeCenterX, 206);
+      }
+      if (d.subject === 'math') {
+        ctx.font = '12px "Space Mono", monospace';
+        ctx.fillStyle = '#b8860b';
+        ctx.fillText(`DRAGON · ${dragonStageName(d.dragonGrowth).toUpperCase()} · ${d.dragonGrowth}/${GOAL}`, timeCenterX, 230);
+        if (dragonSprite.complete && dragonSprite.naturalWidth) {
+          const stagePosition = DRAGON_STAGE_POSITIONS[dragonStageIndex(d.dragonGrowth)];
+          ctx.drawImage(dragonSprite, stagePosition[0], stagePosition[1], 450, 450, 684, 86, 80, 80);
+        }
       }
 
       // Three stat boxes
@@ -1814,7 +2069,10 @@
         const filename = `noteflash-${slug}result.png`;
         const url = 'https://noteflashmusic.com/';
         const d = _finishData;
-        const text = `I scored ${d.totalSec.toFixed(1)}s on Note Flash (${d.gameMode} · ${d.clef} clef)! Can you beat me?`;
+        const subjectText = d.subject === 'math'
+          ? '1–10 Multiplication'
+          : `${d.gameMode} · ${d.clef} clef`;
+        const text = `I scored ${d.totalSec.toFixed(1)}s on Note Flash (${subjectText})! Can you beat me?`;
         const fullText = `${text} ${url}`;
 
         const btn = document.getElementById('shareBtn');
@@ -1909,6 +2167,16 @@
     }
 
     // ANSWERS
+    function buildMathChoices(correct) {
+      const choices = [correct];
+      while (choices.length < 4) {
+        let candidate = 1 + Math.floor(Math.random() * 10);
+        if (choices.indexOf(candidate) === -1) choices.push(candidate);
+      }
+      shuffle(choices);
+      return choices;
+    }
+
     function buildChoices(correct) {
       const others = SOLFEGE.filter(n => n !== correct); shuffle(others);
       const all = [correct, ...others.slice(0, 3)]; shuffle(all); return all;
@@ -1957,6 +2225,14 @@
     document.addEventListener('keydown', e => {
       if (document.getElementById('startScreen').classList.contains('active') && e.key === 'Enter') { startGame(); return; }
       if (locked) return;
+      if (subject === 'math') {
+        const position = Number(e.key);
+        if (position >= 1 && position <= 4) {
+          const b = document.querySelectorAll('.ans-btn')[position - 1];
+          if (b) answer(b.textContent, null);
+        }
+        return;
+      }
       const n = KEY_MAP[e.key];
       if (n) {
         if (gameMode === 'hearing') {
