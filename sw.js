@@ -1,8 +1,9 @@
-const CACHE_NAME = 'note-flash-v3';
+const CACHE_NAME = 'note-flash-v4';
 const ASSETS = [
   './index.html',
   './manifest.json',
-  './dragon-stages.jpg'
+  './dragon-stages.jpg',
+  './owl-stages.jpg'
 ];
 
 self.addEventListener('install', (e) => {

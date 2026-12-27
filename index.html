@@ -135,6 +135,67 @@
       margin-bottom: 32px;
     }
 
+    .avatar-heading {
+      margin: 4px 0 8px;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .avatar-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .avatar-select-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 120px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-bg);
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .avatar-select-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .avatar-preview {
+      width: 76px;
+      height: 76px;
+      border-radius: 8px;
+      background-repeat: no-repeat;
+      box-shadow: 0 2px 6px rgba(67, 45, 24, 0.16);
+    }
+
+    .avatar-preview.dragon {
+      background-image: url('./dragon-stages.jpg');
+      background-size: 597.333% 336%;
+      background-position: 4.5% 23.01%;
+    }
+
+    .avatar-preview.owl {
+      background-image: url('./owl-stages.jpg');
+      background-size: 537.6% 302.4%;
+      background-position: 1.96% 16.13%;
+    }
+
     .subject-toggle {
       margin-bottom: 18px;
     }
@@ -272,16 +333,24 @@
       gap: 2px;
     }
 
-    .dragon-art {
+    .avatar-art {
       width: 150px;
       height: 150px;
       flex: 0 0 150px;
       border-radius: 12px;
-      background-image: url('./dragon-stages.jpg');
       background-repeat: no-repeat;
-      background-size: 896px 504px;
       box-shadow: 0 3px 8px rgba(67, 45, 24, 0.2);
-      transition: background-position 0.45s ease, transform 0.35s ease;
+      transition: background-position 0.45s ease;
+    }
+
+    .avatar-art.dragon {
+      background-image: url('./dragon-stages.jpg');
+      background-size: 597.333% 336%;
+    }
+
+    .avatar-art.owl {
+      background-image: url('./owl-stages.jpg');
+      background-size: 537.6% 302.4%;
     }
 
     .dragon-stage-label {
@@ -450,7 +519,7 @@
         flex-basis: 112px;
       }
 
-      .dragon-art {
+      .avatar-art {
         width: 112px;
         height: 112px;
         flex-basis: 112px;
@@ -609,11 +678,19 @@
       width: 80px;
       height: 80px;
       flex: 0 0 80px;
-      background-image: url('./dragon-stages.jpg');
       background-repeat: no-repeat;
-      background-size: 478px 269px;
       border-radius: 8px;
       box-shadow: 0 2px 6px rgba(67, 45, 24, 0.2);
+    }
+
+    .dragon-result-art.dragon {
+      background-image: url('./dragon-stages.jpg');
+      background-size: 597.333% 336%;
+    }
+
+    .dragon-result-art.owl {
+      background-image: url('./owl-stages.jpg');
+      background-size: 537.6% 302.4%;
     }
 
     .dragon-result-text {
@@ -1138,6 +1215,17 @@
       <div class="clef-toggle">
         <button class="clef-btn active" id="sBtnMultiplication" onclick="setMathTopic('multiplication')">1–10 Multiplication</button>
       </div>
+      <p class="avatar-heading">Choose your companion</p>
+      <div class="avatar-select-grid" role="group" aria-label="Choose your companion">
+        <button class="avatar-select-btn active" id="sBtnDragon" type="button" aria-pressed="true" onclick="setAvatar('dragon')">
+          <span class="avatar-preview dragon" role="img" aria-label="Dragon egg"></span>
+          <span>Dragon</span>
+        </button>
+        <button class="avatar-select-btn" id="sBtnOwl" type="button" aria-pressed="false" onclick="setAvatar('owl')">
+          <span class="avatar-preview owl" role="img" aria-label="Owl egg"></span>
+          <span>Owl</span>
+        </button>
+      </div>
     </div>
     <button class="primary-btn" onclick="startGame()">Start</button>
 
@@ -1223,8 +1311,8 @@
     <div class="staff-card" id="staffCard">
       <svg class="staff" id="staffSVG" viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="math-art-wrap" id="mathArtWrap">
-        <div class="dragon-art" id="dragonArt" role="img" aria-label="Stage 1: The Egg"></div>
-        <span class="dragon-stage-label" id="dragonStageLabel">Dragon egg</span>
+        <div class="avatar-art dragon" id="avatarArt" role="img" aria-label="Stage 1: The Egg"></div>
+        <span class="dragon-stage-label" id="avatarStageLabel">Stage 1 · 0/15</span>
       </div>
       <div class="math-riddle" id="mathRiddle"></div>
     </div>
@@ -1241,8 +1329,8 @@
     <h2 class="finish-title">Round Complete</h2>
     <p class="finish-sub"><span id="finishClef">15 notes · Treble clef</span> · <span id="finishMode">Reading test</span></p>
     <div class="dragon-result" id="dragonResult" style="display:none;">
-      <div class="dragon-result-art" id="finishDragonArt" role="img"></div>
-      <p class="dragon-result-text" id="dragonResultText"></p>
+      <div class="dragon-result-art dragon" id="avatarResultArt" role="img"></div>
+      <p class="dragon-result-text" id="avatarResultText"></p>
     </div>
 
     <div class="big-time" id="finalTime">—</div>
@@ -1439,20 +1527,39 @@
     const WRONG_PENALTY_MS = 3000;
     const DRAGON_ADVANCE_THRESHOLD_MS = 6000;
     const DRAGON_ADVANCE_PAUSE_MS = 1800;
-    const DRAGON_STAGE_THRESHOLDS = [0, 2, 4, 6, 8, 10, 11, 12, 13, 15];
-    const DRAGON_STAGE_NAMES = [
+    const AVATAR_STAGE_THRESHOLDS = [0, 2, 4, 6, 8, 10, 11, 12, 13, 15];
+    const AVATAR_ARTWORK = {
+      dragon: {
+        image: './dragon-stages.jpg',
+        tileSize: 450,
+        positions: [
+          [101, 245], [611, 245], [1120, 245], [1629, 245], [2138, 245],
+          [101, 826], [611, 826], [1120, 826], [1629, 826], [2138, 826]
+        ],
+        stages: [
       'The Egg', 'Cracking / Hatching', 'Newborn Baby', 'Energetic Toddler', 'Wings Emerging',
       'Young Dragon', 'Fire Capability', 'Developing Muscles', 'Powerful Adult', 'Ultimate Champion Dragon'
-    ];
-    const DRAGON_STAGE_POSITIONS = [
-      [101, 245], [611, 245], [1120, 245], [1629, 245], [2138, 245],
-      [101, 826], [611, 826], [1120, 826], [1629, 826], [2138, 826]
-    ];
-    const dragonSprite = new Image();
-    dragonSprite.src = './dragon-stages.jpg';
+        ]
+      },
+      owl: {
+        image: './owl-stages.jpg',
+        tileSize: 500,
+        positions: [
+          [43, 163], [568, 163], [1094, 163], [1621, 163], [2148, 163],
+          [43, 823], [568, 823], [1094, 823], [1621, 823], [2148, 823]
+        ],
+        stages: [
+          'The Egg', 'Hatching', 'Newborn Owlet', 'Fluffy Nestling', 'Wings Emerging',
+          'Young Owlet', 'Flight Practice', 'Developing Grace', 'Majestic Princess', 'Ultimate Fairy Queen'
+        ]
+      }
+    };
+    const avatarSprites = { dragon: new Image(), owl: new Image() };
+    Object.keys(AVATAR_ARTWORK).forEach(type => { avatarSprites[type].src = AVATAR_ARTWORK[type].image; });
+    let selectedAvatar = 'dragon';
     let clef = 'treble', currentNote = null, gameMode = 'reading';
     let subject = 'music', mathTopic = 'multiplication', currentMath = null;
-    let dragonGrowth = 0, mathQuestionStartedAt = 0;
+    let avatarGrowth = 0, mathQuestionStartedAt = 0;
 
     // AUDIO SYNTHESIZER
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -1499,6 +1606,17 @@
         : 'Answer <b>15 multiplication riddles</b> as fast as you can.<br>The timer starts when the first riddle appears.';
     }
 
+    function setAvatar(nextAvatar) {
+      if (!AVATAR_ARTWORK[nextAvatar]) return;
+      selectedAvatar = nextAvatar;
+      ['dragon', 'owl'].forEach(type => {
+        const button = document.getElementById(type === 'dragon' ? 'sBtnDragon' : 'sBtnOwl');
+        const selected = type === selectedAvatar;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    }
+
     function setMathTopic(topic) {
       mathTopic = topic;
     }
@@ -1537,7 +1655,7 @@
     function startGame() {
       correctCount = 0; wrongCount = 0; penaltyMs = 0; pausedMs = 0; pauseStart = 0;
       locked = false; elapsed = 0; startTime = null; currentNote = null; currentMath = null;
-      dragonGrowth = 0;
+      avatarGrowth = 0;
       document.getElementById('sharePreview').classList.remove('visible');
       showScreen('gameScreen');
       updateHUD();
@@ -1548,27 +1666,29 @@
 
     function resetGame() { showScreen('startScreen'); }
 
-    function updateDragon() {
-      const art = document.getElementById('dragonArt');
-      const stageIndex = dragonStageIndex(dragonGrowth);
-      const [x, y] = DRAGON_STAGE_POSITIONS[stageIndex];
-      art.style.backgroundPosition = `${-x / 3}px ${-y / 3}px`;
-      art.style.transform = `scale(${0.94 + stageIndex * 0.012})`;
-      document.getElementById('dragonStageLabel').textContent = `Stage ${stageIndex + 1} · ${dragonGrowth}/${GOAL}`;
-      art.setAttribute('aria-label', `Stage ${stageIndex + 1}: ${DRAGON_STAGE_NAMES[stageIndex]}`);
+    function updateAvatarArtwork() {
+      const artwork = AVATAR_ARTWORK[selectedAvatar];
+      const art = document.getElementById('avatarArt');
+      const stageIndex = avatarStageIndex(avatarGrowth);
+      const [x, y] = artwork.positions[stageIndex];
+      art.className = `avatar-art ${selectedAvatar}`;
+      art.style.backgroundPosition =
+        `${(x / (2688 - artwork.tileSize)) * 100}% ${(y / (1512 - artwork.tileSize)) * 100}%`;
+      document.getElementById('avatarStageLabel').textContent = `Stage ${stageIndex + 1} · ${avatarGrowth}/${GOAL}`;
+      art.setAttribute('aria-label', `Stage ${stageIndex + 1}: ${artwork.stages[stageIndex]}`);
     }
 
-    function dragonStageIndex(growth) {
+    function avatarStageIndex(growth) {
       let index = 0;
-      for (let i = 1; i < DRAGON_STAGE_THRESHOLDS.length; i++) {
-        if (growth < DRAGON_STAGE_THRESHOLDS[i]) break;
+      for (let i = 1; i < AVATAR_STAGE_THRESHOLDS.length; i++) {
+        if (growth < AVATAR_STAGE_THRESHOLDS[i]) break;
         index = i;
       }
       return index;
     }
 
-    function dragonStageName(growth) {
-      return DRAGON_STAGE_NAMES[dragonStageIndex(growth)];
+    function avatarStageName(growth, avatarType = selectedAvatar) {
+      return AVATAR_ARTWORK[avatarType].stages[avatarStageIndex(growth)];
     }
 
     function nextMathRiddle() {
@@ -1591,7 +1711,7 @@
       document.getElementById('staffCard').style.display = 'flex';
       document.getElementById('staffSVG').style.display = 'none';
       document.getElementById('mathArtWrap').style.display = 'flex';
-      updateDragon();
+      updateAvatarArtwork();
       const riddleEl = document.getElementById('mathRiddle');
       riddleEl.style.display = 'block';
       riddleEl.textContent = `${riddle.product} = ${riddle.known} × ?`;
@@ -1637,20 +1757,20 @@
       const isCorrect = subject === 'math'
         ? Number(name) === currentMath.answer
         : name === currentNote.name;
-      const advancesDragon = subject === 'math' && isCorrect
+      const advancesAvatar = subject === 'math' && isCorrect
         && performance.now() - mathQuestionStartedAt < DRAGON_ADVANCE_THRESHOLD_MS
-        && dragonGrowth < GOAL;
+        && avatarGrowth < GOAL;
       const card = cardOverride || document.getElementById('staffCard');
 
       if (isCorrect) {
         correctCount++;
-        if (advancesDragon) {
-          dragonGrowth++;
-          updateDragon();
+        if (advancesAvatar) {
+          avatarGrowth++;
+          updateAvatarArtwork();
         }
         card.classList.add('flash-correct');
         setFeedback(subject === 'math'
-          ? `✓  ${currentMath.answer}${advancesDragon ? '  ·  Dragon grew!' : ''}`
+          ? `✓  ${currentMath.answer}${advancesAvatar ? `  ·  ${selectedAvatar === 'owl' ? 'Owl grew!' : 'Dragon grew!'}` : ''}`
           : `✓  ${currentNote.name}  —  ${currentNote.label}`, 'ok');
         if (subject === 'music' && gameMode === 'hearing') {
           const playedFreq = cardOverride ? parseFloat(cardOverride.dataset.freq) : currentNote.freq;
@@ -1662,13 +1782,13 @@
           setTimeout(() => {
             pausedMs += (performance.now() - pauseStart);
             finishGame();
-          }, advancesDragon ? DRAGON_ADVANCE_PAUSE_MS : 1200);
+          }, advancesAvatar ? DRAGON_ADVANCE_PAUSE_MS : 1200);
         } else {
           setTimeout(() => {
             pausedMs += (performance.now() - pauseStart);
             if (subject === 'math') nextMathRiddle();
             else nextNote();
-          }, advancesDragon ? DRAGON_ADVANCE_PAUSE_MS : 1200);
+          }, advancesAvatar ? DRAGON_ADVANCE_PAUSE_MS : 1200);
         }
       } else {
         wrongCount++;
@@ -1707,7 +1827,7 @@
       const acc = Math.round((correctCount / totalAns) * 100);
       const avg = (elapsed / correctCount / 1000).toFixed(2);
 
-      _finishData = { totalSec, rawSec, acc, avg, wrongCount, penaltyMs, clef, gameMode, subject, mathTopic, dragonGrowth };
+      _finishData = { totalSec, rawSec, acc, avg, wrongCount, penaltyMs, clef, gameMode, subject, mathTopic, avatar: selectedAvatar, avatarGrowth };
 
       document.getElementById('finalTime').textContent = totalSec.toFixed(1) + 's';
       document.getElementById('timeLabel').textContent = penaltyMs > 0
@@ -1717,13 +1837,17 @@
         document.getElementById('finishClef').textContent = '15 multiplication riddles';
         document.getElementById('finishMode').textContent = '1–10 tables';
         const dragonResult = document.getElementById('dragonResult');
-        const stageIndex = dragonStageIndex(dragonGrowth);
-        const [x, y] = DRAGON_STAGE_POSITIONS[stageIndex];
-        const finishDragonArt = document.getElementById('finishDragonArt');
-        finishDragonArt.style.backgroundPosition = `${-x * 80 / 450}px ${-y * 80 / 450}px`;
-        finishDragonArt.setAttribute('aria-label', `Stage ${stageIndex + 1}: ${DRAGON_STAGE_NAMES[stageIndex]}`);
-        document.getElementById('dragonResultText').textContent =
-          `Dragon achievement: ${dragonStageName(dragonGrowth)} · ${dragonGrowth}/${GOAL}`;
+        const artwork = AVATAR_ARTWORK[selectedAvatar];
+        const stageIndex = avatarStageIndex(avatarGrowth);
+        const [x, y] = artwork.positions[stageIndex];
+        const resultArt = document.getElementById('avatarResultArt');
+        resultArt.className = `dragon-result-art ${selectedAvatar}`;
+        resultArt.style.backgroundPosition =
+          `${(x / (2688 - artwork.tileSize)) * 100}% ${(y / (1512 - artwork.tileSize)) * 100}%`;
+        resultArt.setAttribute('aria-label', `Stage ${stageIndex + 1}: ${artwork.stages[stageIndex]}`);
+        const avatarName = selectedAvatar === 'owl' ? 'Owl' : 'Dragon';
+        document.getElementById('avatarResultText').textContent =
+          `${avatarName} achievement: ${avatarStageName(avatarGrowth)} · ${avatarGrowth}/${GOAL}`;
         dragonResult.style.display = 'flex';
       } else {
         document.getElementById('finishClef').textContent = '15 notes · ' + clef.charAt(0).toUpperCase() + clef.slice(1) + ' clef';
@@ -1826,12 +1950,15 @@
         ctx.fillText(`(${d.rawSec.toFixed(1)}s + ${d.penaltyMs / 1000}s penalty)`, timeCenterX, 206);
       }
       if (d.subject === 'math') {
+        const avatarName = d.avatar === 'owl' ? 'OWL' : 'DRAGON';
         ctx.font = '12px "Space Mono", monospace';
         ctx.fillStyle = '#b8860b';
-        ctx.fillText(`DRAGON · ${dragonStageName(d.dragonGrowth).toUpperCase()} · ${d.dragonGrowth}/${GOAL}`, timeCenterX, 230);
-        if (dragonSprite.complete && dragonSprite.naturalWidth) {
-          const stagePosition = DRAGON_STAGE_POSITIONS[dragonStageIndex(d.dragonGrowth)];
-          ctx.drawImage(dragonSprite, stagePosition[0], stagePosition[1], 450, 450, 684, 86, 80, 80);
+        ctx.fillText(`${avatarName} · ${avatarStageName(d.avatarGrowth, d.avatar).toUpperCase()} · ${d.avatarGrowth}/${GOAL}`, timeCenterX, 230);
+        const artwork = AVATAR_ARTWORK[d.avatar];
+        const sprite = avatarSprites[d.avatar];
+        if (sprite.complete && sprite.naturalWidth) {
+          const stagePosition = artwork.positions[avatarStageIndex(d.avatarGrowth)];
+          ctx.drawImage(sprite, stagePosition[0], stagePosition[1], artwork.tileSize, artwork.tileSize, 684, 86, 80, 80);
         }
       }
 
